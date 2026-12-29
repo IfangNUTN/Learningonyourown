@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圖論小練習</title>
+<meta name="claude:search" content="中文的圖論自主練習網頁，涵蓋圖的種類、度數、握手定理、鄰接矩陣、同構、最短路徑、連通部分與割點，共十題。每題先有一段小教室說明，再隨機產生一張圖讓學生作答；答對會出現可愛的頂點吉祥物，答錯會看到鼓勵和錯在哪裡的說明，並換一題重做。十題全對後顯示由學號算出的完成碼。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171d);--ink:light-dark(#1d2129,#eef0f4);--soft:light-dark(#5b6270,#a9b0bd);--line:light-dark(#e4e7ec,#2c313b);--card:light-dark(#ffffff,#1d2028);--teal:#12a39b;--teal2:light-dark(#e3f6f4,#163a38);--sun:#ffcf3f;--coral:#ff6b5b;--coral2:light-dark(#fff0ee,#3a2220);--edge:light-dark(#3b4250,#c9ced8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input{font:inherit}
+.num{font-family:"Barlow Condensed","Noto Sans TC",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff;padding:clamp(20px,4vw,40px) max(5vw,16px) clamp(18px,3vw,30px)}
+.hin{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:900}
+header p{margin:0;font-size:17px;opacity:.95}
+#hero{width:clamp(110px,22vw,170px);height:auto}
+#path{margin-top:18px;width:100%;height:34px;display:block}
+</style>
+<header>
+  <div class="hin">
+    <div>
+      <h1>圖論小練習</h1>
+      <p>課本 10.1–10.4 · 共 10 題 · 答錯會換一題再試，十題全對就拿到完成碼</p>
+      <svg id="path" viewBox="0 0 600 34" preserveAspectRatio="none" aria-label="進度"></svg>
+    </div>
+    <svg id="hero" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,32px) max(5vw,16px) 48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.tag{display:inline-block;background:var(--sun);color:#3a2c00;font-weight:700;border-radius:99px;padding:2px 14px;font-size:15px}
+.learn{background:var(--teal2);border-radius:16px;padding:14px 18px;margin:14px 0 16px}
+.learn b{color:var(--teal)}
+.learn h3{margin:0 0 4px;font-size:16px;color:var(--teal)}
+.q{font-size:clamp(18px,2.4vw,21px);font-weight:700;margin:0 0 12px}
+.fig{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0 14px}
+.fig svg{width:min(100%,340px);height:auto;background:light-dark(#fafbfc,#191c23);border-radius:16px;border:1px solid var(--line)}
+.fig figure{margin:0;text-align:center;color:var(--soft);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt,.btn{min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--teal2);font-weight:700}
+.btn{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700;padding:8px 26px}
+.btn.alt{background:var(--coral);border-color:var(--coral)}
+.btn:disabled{opacity:.45;cursor:default}
+:is(.opt,.btn,input,.cell,.vtx):focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input[type=text],input[inputmode]{min-height:48px;font-size:18px;border:2px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--card);color:var(--ink);width:min(100%,220px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.mat{border-collapse:collapse;margin:4px auto}
+.mat th{font-weight:700;color:var(--soft);padding:4px 8px}
+.cell{width:46px;height:46px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.cell.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.cell.bad{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral)}
+.mat td{padding:3px}
+.vtx{cursor:pointer}
+.hint{color:var(--soft);font-size:15px;margin:6px 0 0}
+</style>
+<main>
+  <section id="start" class="card">
+    <span class="tag">開始之前</span>
+    <p class="q" style="margin-top:12px">請輸入你的學號</p>
+    <p class="hint" style="margin-top:0">完成碼是用學號算出來的，最後要和學號一起填進老師的表單。進度會記在這台電腦的瀏覽器裡，關掉再打開可以接著做。</p>
+    <div class="row"><input type="text" id="sid" autocomplete="off" placeholder="例如 411234567" aria-label="學號"><button class="btn" id="go">開始練習</button></div>
+    <p class="hint" id="sidmsg"></p>
+  </section>
+  <section id="quiz" class="card" hidden>
+    <span class="tag" id="qtag"></span>
+    <div class="learn" id="qlearn"></div>
+    <p class="q" id="qtext"></p>
+    <div class="fig" id="qfig"></div>
+    <div id="qans"></div>
+    <div class="row"><button class="btn" id="submit">送出答案</button><span class="hint" id="qmsg"></span></div>
+  </section>
+</main>
+
+<style>
+#fb{position:fixed;inset:0;background:rgba(10,14,20,.55);display:grid;place-items:center;padding:16px;z-index:5}
+#fb[hidden]{display:none}
+.fbbox{background:var(--card);border-radius:24px;max-width:560px;width:100%;padding:22px 24px 24px;text-align:center;border:3px solid var(--teal);max-height:92vh;overflow:auto}
+.fbbox.no{border-color:var(--coral)}
+#fbpic{width:150px;height:150px}
+#fbtitle{font-size:26px;font-weight:900;margin:4px 0 6px}
+#fbtext{text-align:left;background:var(--teal2);border-radius:14px;padding:12px 16px;margin:10px 0 16px}
+.fbbox.no #fbtext{background:var(--coral2)}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+#fbpic{animation:pop .45s ease-out}
+</style>
+<div id="fb" hidden role="dialog" aria-modal="true" aria-labelledby="fbtitle">
+  <div class="fbbox" id="fbbox">
+    <svg id="fbpic" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <div id="fbtitle"></div>
+    <div id="fbtext"></div>
+    <button class="btn" id="fbbtn"></button>
+  </div>
+</div>
+
+<style>
+#done .code{font:700 clamp(44px,9vw,72px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--teal);margin:8px 0}
+#done{text-align:center}
+#donepic{width:170px;height:170px}
+</style>
+<section id="donewrap" hidden style="max-width:1000px;margin:0 auto;padding:0 max(5vw,16px) 48px">
+  <div class="card" id="done">
+    <svg id="donepic" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <h2 style="font-size:clamp(28px,5vw,40px);margin:6px 0 4px">十題全部答對了！</h2>
+    <p style="margin:0">學號 <b id="donesid"></b> 的完成碼是</p>
+    <div class="code" id="code"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="copy">複製完成碼</button><span class="hint" id="copymsg"></span></div>
+    <p id="formline" style="margin-top:18px">請把<b>學號</b>和<b>完成碼</b>一起填到老師的 Google 表單。</p>
+    <div class="row" style="justify-content:center"><button class="opt" id="again">再練習一次（完成碼不變）</button><button class="opt" id="change">換一個學號</button></div>
+  </div>
+</section>
+
+<script>
+{
+// ---------- settings ----------
+const FORM_URL = ''; // 老師的 Google 表單網址，貼在引號裡
+const KEY = 'graph-practice-v1';
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const R = n => Math.floor(Math.random() * n);
+const pick = a => a[R(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const L = 'abcdefgh';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function circlePos(n, rot = 0) {
+  return Array.from({length: n}, (_, i) => {
+    const a = -Math.PI / 2 + rot + 2 * Math.PI * i / n;
+    return [170 + 105 * Math.cos(a), 130 + 82 * Math.sin(a)];
+  });
+}
+function adjOf(n, edges) {
+  const A = Array.from({length: n}, () => []);
+  edges.forEach(([u, v]) => { if (u !== v) { A[u].push(v); A[v].push(u); } });
+  return A;
+}
+function comps(n, edges, skip = -1) {
+  const A = adjOf(n, edges), seen = Array(n).fill(false), out = [];
+  for (let s = 0; s < n; s++) {
+    if (s === skip || seen[s]) continue;
+    const c = [s]; seen[s] = true;
+    for (let k = 0; k < c.length; k++) for (const w of A[c[k]]) if (w !== skip && !seen[w]) { seen[w] = true; c.push(w); }
+    out.push(c);
+  }
+  return out;
+}
+function bfs(n, edges, s) {
+  const A = adjOf(n, edges), d = Array(n).fill(-1), par = Array(n).fill(-1); d[s] = 0; const q = [s];
+  for (let k = 0; k < q.length; k++) for (const w of A[q[k]]) if (d[w] < 0) { d[w] = d[q[k]] + 1; par[w] = q[k]; q.push(w); }
+  return {d, par};
+}
+function randSimple(n, m) {
+  const all = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all.push([i, j]);
+  return shuffle(all).slice(0, m);
+}
+function connectedSimple(n, m) {
+  for (;;) { const e = randSimple(n, m); if (comps(n, e).length === 1) return e; }
+}
+const degSeq = (n, edges) => { const d = Array(n).fill(0); edges.forEach(([u, v]) => { d[u]++; d[v]++; }); return d; };
+
+// ---------- drawing ----------
+function drawGraph(n, edges, opt = {}) {
+  const pos = opt.pos || circlePos(n, opt.rot || 0);
+  const names = opt.names || L;
+  const groups = {};
+  edges.forEach(([u, v]) => { const k = u === v ? u + '-' + u : Math.min(u, v) + '-' + Math.max(u, v); (groups[k] = groups[k] || []).push([u, v]); });
+  let s = `<svg viewBox="0 0 340 260" role="img" aria-label="${esc(opt.label || '圖')}"><defs><marker id="ar${opt.id || ''}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--edge)"/></marker></defs>`;
+  for (const k in groups) {
+    const g = groups[k];
+    g.forEach(([u, v], i) => {
+      if (u === v) {
+        const [x, y] = pos[u], dx = x - 170, dy = y - 130, L2 = Math.hypot(dx, dy) || 1, ux = dx / L2, uy = dy / L2;
+        const cx = x + ux * 26, cy = y + uy * 26;
+        s += `<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="var(--edge)" stroke-width="2.6"/>`;
+        return;
+      }
+      const [x1, y1] = pos[u], [x2, y2] = pos[v];
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+      const off = g.length === 1 ? 0 : (i - (g.length - 1) / 2) * 34;
+      let sx = x1, sy = y1, ex = x2, ey = y2;
+      if (opt.directed) { const t = 20 / len; ex = x2 - (x2 - x1) * t; ey = y2 - (y2 - y1) * t; sx = x1 + (x2 - x1) * t * .9; sy = y1 + (y2 - y1) * t * .9; }
+      const mk = opt.directed ? ` marker-end="url(#ar${opt.id || ''})"` : '';
+      if (off === 0) s += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--edge)" stroke-width="2.6"${mk}/>`;
+      else s += `<path d="M${sx} ${sy} Q${mx + nx * off * 2} ${my + ny * off * 2} ${ex} ${ey}" fill="none" stroke="var(--edge)" stroke-width="2.6"${mk}/>`;
+    });
+  }
+  pos.forEach(([x, y], i) => {
+    const hl = opt.hl && opt.hl.includes(i);
+    s += `<g class="${opt.click ? 'vtx' : ''}" data-v="${i}" ${opt.click ? `tabindex="0" role="button" aria-label="頂點 ${names[i]}"` : ''}><circle cx="${x}" cy="${y}" r="17" fill="${hl ? 'var(--sun)' : 'var(--teal)'}" stroke="var(--card)" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${hl ? '#3a2c00' : '#fff'}" font-family="Noto Sans TC,sans-serif">${names[i]}</text></g>`;
+  });
+  return s + '</svg>';
+}
+
+// ---------- mascot ----------
+const COLORS = ['#12a39b', '#ff6b5b', '#ffb020', '#5b7cfa', '#e05aa8'];
+function mascot(mood, color) {
+  const c = color || pick(COLORS);
+  const arms = mood === 'happy'
+    ? `<path d="M58 100 L22 58" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M142 100 L178 58" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="55" r="12" fill="${c}"/><circle cx="180" cy="55" r="12" fill="${c}"/>`
+    : `<path d="M60 112 L34 132" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M140 112 L166 132" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="134" r="11" fill="${c}"/><circle cx="168" cy="134" r="11" fill="${c}"/>`;
+  const eyes = mood === 'happy'
+    ? `<path d="M78 96 q9 -12 18 0" stroke="#1d2129" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 96 q9 -12 18 0" stroke="#1d2129" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="87" cy="96" r="7" fill="#1d2129"/><circle cx="115" cy="96" r="7" fill="#1d2129"/><circle cx="89" cy="93" r="2.4" fill="#fff"/><circle cx="117" cy="93" r="2.4" fill="#fff"/>`;
+  const mouth = mood === 'happy'
+    ? `<path d="M84 114 q17 20 34 0 z" fill="#1d2129"/><path d="M92 122 q9 6 18 0" fill="#ff8a80"/>`
+    : `<path d="M88 118 q13 9 26 0" stroke="#1d2129" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const extra = mood === 'happy'
+    ? `<path d="M100 18 l5 11 12 2 -9 8 2 12 -10 -6 -10 6 2 -12 -9 -8 12 -2z" fill="#ffcf3f"/><circle cx="40" cy="22" r="5" fill="#5b7cfa"/><circle cx="165" cy="24" r="6" fill="#ff6b5b"/><rect x="150" y="150" width="10" height="10" rx="2" fill="#ffcf3f" transform="rotate(20 155 155)"/><rect x="34" y="150" width="9" height="9" rx="2" fill="#12a39b" transform="rotate(-15 38 154)"/>`
+    : `<path d="M100 186 c-26 -18 -34 -30 -34 -42 a14 14 0 0 1 34 -6 a14 14 0 0 1 34 6 c0 12 -8 24 -34 42z" fill="#ff6b5b" stroke="#fff" stroke-width="3"/>`;
+  return `<ellipse cx="100" cy="178" rx="48" ry="8" fill="rgba(0,0,0,.12)"/>${arms}<circle cx="100" cy="104" r="50" fill="${c}"/><circle cx="84" cy="80" r="14" fill="rgba(255,255,255,.35)"/><circle cx="72" cy="110" r="7" fill="#ff8a80" opacity=".7"/><circle cx="130" cy="110" r="7" fill="#ff8a80" opacity=".7"/>${eyes}${mouth}${extra}`;
+}
+
+// ---------- the ten questions ----------
+// each gen() returns {tag, learn, text, fig, kind, options?, check(ans) -> {ok, why}}
+const OPT1 = ['簡單圖（simple graph）', '多重圖（multigraph）', '偽圖（pseudograph）', '有向圖（directed graph）'];
+const GEN = [
+  // 1 graph type
+  () => {
+    const t = R(4), n = 4; let e = randSimple(n, 3 + R(2)); let dup = null, loop = null;
+    if (t === 1 || (t === 2 && R(2))) { dup = pick(e); e = e.concat([dup.slice()]); }
+    if (t === 2) { loop = R(n); e = e.concat([[loop, loop]]); }
+    const fig = drawGraph(n, e, {directed: t === 3, id: 'q1', label: '題目的圖'});
+    const fact = t === 0 ? '這張圖的邊沒有方向、沒有重複的邊，也沒有自迴圈，所以是簡單圖。'
+      : t === 1 ? `${L[dup[0]]} 和 ${L[dup[1]]} 之間有兩條邊（重複的邊），但沒有自迴圈，所以是多重圖。`
+      : t === 2 ? `頂點 ${L[loop]} 有一個自迴圈（loop），所以是偽圖。`
+      : '每條邊都有箭頭（有方向），所以是有向圖。';
+    return {tag: '10.1 圖的種類', learn: '<h3>小教室</h3>邊<b>沒有方向</b>的圖叫無向圖：沒有重複的邊、也沒有自迴圈 → <b>簡單圖（simple graph）</b>；有重複的邊、但沒有自迴圈 → <b>多重圖（multigraph）</b>；有自迴圈（loop，一條邊從頂點繞回自己）→ <b>偽圖（pseudograph）</b>。邊<b>有方向</b>（畫成箭頭）→ <b>有向圖（directed graph）</b>。',
+      text: '下面這張圖是哪一種圖？', fig, kind: 'opt', options: OPT1,
+      check: a => ({ok: a === t, why: fact})};
+  },
+  // 2 degree
+  () => {
+    const n = 5; let e = randSimple(n, 5 + R(2)); const v = R(n); let loop = Math.random() < .65;
+    if (loop) e = e.concat([[v, v]]);
+    const nb = e.filter(([a, b]) => a !== b && (a === v || b === v)).map(([a, b]) => L[a === v ? b : a]);
+    const d = nb.length + (loop ? 2 : 0);
+    if (d < 2) return GEN[1]();
+    return {tag: '10.2 頂點的度數', learn: '<h3>小教室</h3>頂點的<b>度數（degree）</b>就是碰到這個頂點的邊數，寫成 deg(v)。<b>自迴圈（loop）</b>的兩端都碰到同一個頂點，所以一個自迴圈要算 <b>2</b>。',
+      text: `頂點 ${L[v]} 的度數 deg(${L[v]}) 是多少？`, fig: drawGraph(n, e, {hl: [v], label: '題目的圖'}), kind: 'num',
+      check: a => ({ok: a === d, why: (loop && a === d - 1 ? '你可能把自迴圈只算了 1 次喔！' : '') + `${L[v]} 連到 ${nb.join('、') || '（沒有其他頂點）'}，共 ${nb.length} 條邊${loop ? '，再加上自迴圈算 2' : ''}，所以 deg(${L[v]}) = ${d}。`})};
+  },
+  // 3 handshaking
+  () => {
+    let n, d; do { n = 6 + R(15); d = 2 + R(6); } while ((n * d) % 2 || d >= n);
+    const m = n * d / 2;
+    return {tag: '10.2 握手定理', learn: '<h3>小教室</h3><b>握手定理（Handshaking Theorem）</b>：所有頂點的度數加起來 = 2 × 邊數。因為每一條邊有兩個端點，算度數時會被兩端各算一次。就像一群人握手，每握一次手，兩個人各記一次。',
+      text: `一張無向圖有 ${n} 個頂點，每個頂點的度數都是 ${d}。這張圖共有幾條邊？`, fig: '', kind: 'num',
+      check: a => ({ok: a === m, why: (a === n * d ? `${n} × ${d} = ${n * d} 是度數總和，不是邊數。每條邊被算了兩次，要再除以 2！<br>` : '') + `度數總和 = ${n} × ${d} = ${n * d} = 2 × 邊數，所以邊數 = ${n * d} ÷ 2 = ${m}。`})};
+  },
+  // 4 degree sequence parity
+  () => {
+    const s = Array.from({length: 6}, () => R(6)).sort((a, b) => b - a);
+    const odd = s.filter(x => x % 2).length, sum = s.reduce((a, b) => a + b, 0), ok = sum % 2 === 0;
+    return {tag: '10.2 握手定理的推論', learn: '<h3>小教室</h3>由握手定理，度數總和一定是<b>偶數</b>。所以一張無向圖裡，<b>度數是奇數的頂點一定有偶數個</b>。（這題允許重複的邊和自迴圈，只要檢查這一點就好。）',
+      text: `有沒有一張無向圖，它 6 個頂點的度數分別是 ${s.join('、')}？`, fig: '', kind: 'opt', options: ['有可能', '不可能'],
+      check: a => ({ok: (a === 0) === ok, why: `度數是奇數的有 ${odd} 個（${s.filter(x => x % 2).join('、') || '沒有'}），度數總和 = ${sum}，是${ok ? '偶數，所以有可能' : '奇數，所以不可能'}。`})};
+  },
+  // 5 fill adjacency matrix
+  () => {
+    const n = 4, e = randSimple(n, 3 + R(3)), M = Array.from({length: n}, () => Array(n).fill(0));
+    e.forEach(([u, v]) => { M[u][v] = M[v][u] = 1; });
+    return {tag: '10.3 鄰接矩陣', learn: '<h3>小教室</h3><b>鄰接矩陣（adjacency matrix）</b>：第 i 列第 j 行，如果頂點 i 和 j 之間有邊就填 1，沒有就填 0。還記得 9.3 的<b>關係矩陣</b>嗎？它們是同一個東西！無向圖的邊沒有方向，所以鄰接矩陣一定<b>對稱</b>。',
+      text: '點一下格子就能在 0 和 1 之間切換。請填出這張圖的鄰接矩陣（列和行都依 a、b、c、d 的順序）。', fig: drawGraph(n, e, {label: '題目的圖'}), kind: 'mat', n, M,
+      check: a => {
+        const bad = []; let sym = true, diag = false;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (a[i][j] !== M[i][j]) bad.push([i, j]); if (a[i][j] !== a[j][i]) sym = false; if (i === j && a[i][j]) diag = true; }
+        let why = '';
+        if (!sym) why += '無向圖的邊沒有方向：(i, j) 填 1 的話，(j, i) 也要填 1。<br>';
+        if (diag) why += '這張圖沒有自迴圈，所以主對角線都是 0。<br>';
+        why += '這張圖的邊是 ' + e.map(([u, v]) => `{${L[u]}, ${L[v]}}`).join('、') + '，每條邊在矩陣裡要填兩個 1。';
+        return {ok: bad.length === 0, why, bad};
+      }};
+  },
+  // 6 read matrix
+  () => {
+    const n = 5, e = randSimple(n, 4 + R(4)), M = Array.from({length: n}, () => Array(n).fill(0));
+    e.forEach(([u, v]) => { M[u][v] = M[v][u] = 1; });
+    const askEdges = Math.random() < .5, v = R(n), deg = M[v].reduce((a, b) => a + b, 0), ones = 2 * e.length;
+    const tbl = `<table class="mat" aria-label="鄰接矩陣"><tr><th></th>${[...L.slice(0, n)].map(x => `<th>${x}</th>`).join('')}</tr>${M.map((r, i) => `<tr><th>${L[i]}</th>${r.map(x => `<td><span class="cell${x ? ' on' : ''}" style="display:grid;place-items:center;cursor:default">${x}</span></td>`).join('')}</tr>`).join('')}</table>`;
+    return {tag: '10.3 讀鄰接矩陣', learn: '<h3>小教室</h3>無向圖的鄰接矩陣裡，每條邊會出現<b>兩次</b>：(i, j) 和 (j, i)。所以矩陣裡 1 的總數 = 2 × 邊數。另外，<b>某一列 1 的個數 = 那個頂點的度數</b>。',
+      text: askEdges ? '下面是一張簡單無向圖的鄰接矩陣。這張圖共有幾條邊？' : `下面是一張簡單無向圖的鄰接矩陣。頂點 ${L[v]} 的度數是多少？`, fig: tbl, kind: 'num',
+      check: a => askEdges
+        ? {ok: a === e.length, why: (a === ones ? '你數的是矩陣裡 1 的總數。每條邊出現兩次，要除以 2！<br>' : '') + `矩陣裡共有 ${ones} 個 1，所以邊數 = ${ones} ÷ 2 = ${e.length}。`}
+        : {ok: a === deg, why: `看第 ${L[v]} 列：${M[v].join(' ')}，有 ${deg} 個 1，所以 deg(${L[v]}) = ${deg}。`}};
+  },
+  // 7 isomorphism
+  () => {
+    const n = 5, m = 5 + R(2);
+    for (;;) {
+      const G = connectedSimple(n, m), iso = Math.random() < .5;
+      let H;
+      const perm = shuffle([...Array(n).keys()]);
+      if (iso) H = G.map(([u, v]) => [perm[u], perm[v]]);
+      else {
+        const has = (E, u, v) => E.some(([a, b]) => (a === u && b === v) || (a === v && b === u));
+        const non = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!has(G, i, j)) non.push([i, j]);
+        const k = R(G.length), H0 = G.filter((_, i) => i !== k).concat([pick(non)]);
+        const a = degSeq(n, G).sort().join(), b = degSeq(n, H0).sort().join();
+        if (a === b) continue;
+        H = H0.map(([u, v]) => [perm[u], perm[v]]);
+      }
+      const dg = degSeq(n, G).sort((x, y) => y - x), dh = degSeq(n, H).sort((x, y) => y - x);
+      const N2 = 'pqrst';
+      const fig = `<figure>${drawGraph(n, G, {label: '圖 G'})}<figcaption>圖 G</figcaption></figure><figure>${drawGraph(n, H, {names: N2, rot: Math.PI / 5, label: '圖 H'})}<figcaption>圖 H</figcaption></figure>`;
+      const map = [...Array(n).keys()].map(i => `${L[i]}→${N2[perm[i]]}`).join('、');
+      return {tag: '10.3 同構', learn: '<h3>小教室</h3>兩張圖<b>同構（isomorphic）</b>，意思是把頂點重新命名之後，連接的方式完全一樣，只是畫法不同。判斷時先比三件事：<b>頂點數、邊數、度數序列</b>。只要有一項不一樣，就一定<b>不同構</b>。',
+        text: '圖 G 和圖 H 同構嗎？', fig, kind: 'opt', options: ['同構', '不同構'],
+        check: a => ({ok: (a === 0) === iso, why: `G 的度數序列：${dg.join(', ')}；H 的度數序列：${dh.join(', ')}。` + (iso ? `<br>兩者相同。照這個對應改名：${map}，G 就變成 H，所以同構。` : '<br>度數序列不一樣，所以一定不同構。')})};
+    }
+  },
+  // 8 shortest path
+  () => {
+    const n = 6;
+    for (;;) {
+      const e = connectedSimple(n, 6 + R(2)), s = R(n), {d, par} = bfs(n, e, s);
+      const cand = [...Array(n).keys()].filter(t => d[t] >= 2);
+      if (!cand.length) continue;
+      const t = pick(cand), path = []; for (let x = t; x !== -1; x = par[x]) path.unshift(L[x]);
+      return {tag: '10.4 路徑', learn: '<h3>小教室</h3><b>路徑（path）</b>是沿著邊從一個頂點走到另一個頂點；路徑的<b>長度（length）</b>是經過的<b>邊數</b>，不是頂點數。最短路徑就是邊數最少的那一條。',
+        text: `從頂點 ${L[s]} 走到頂點 ${L[t]}，最短的路徑長度是多少？`, fig: drawGraph(n, e, {hl: [s, t], label: '題目的圖'}), kind: 'num',
+        check: a => ({ok: a === d[t], why: (a === d[t] + 1 ? '你可能數的是頂點數。長度要數邊數喔！<br>' : a < d[t] ? '沒有那麼短的路，檢查一下兩個頂點之間有沒有真的連著邊。<br>' : a > d[t] ? '還有更短的路可以走！<br>' : '') + `例如 ${path.join(' → ')}，經過 ${d[t]} 條邊，所以最短長度是 ${d[t]}。`})};
+    }
+  },
+  // 9 components
+  () => {
+    const n = 7, k = 2 + R(2), lab = shuffle([...Array(n).keys()]);
+    const sizes = k === 2 ? pick([[4, 3], [5, 2], [6, 1]]) : pick([[3, 3, 1], [4, 2, 1], [3, 2, 2]]);
+    let e = [], idx = 0;
+    sizes.forEach(sz => {
+      const vs = lab.slice(idx, idx + sz); idx += sz;
+      for (let i = 1; i < sz; i++) e.push([vs[i], vs[R(i)]]);
+      if (sz >= 3 && Math.random() < .6) { const [a, b] = shuffle(vs).slice(0, 2); if (!e.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) e.push([a, b]); }
+    });
+    const cs = comps(n, e).map(c => '{' + c.map(x => L[x]).sort().join(', ') + '}');
+    return {tag: '10.4 連通部分', learn: '<h3>小教室</h3><b>連通部分（connected component）</b>：彼此之間有路可以走到的頂點，合起來是一塊。一張圖可能分成好幾塊。<b>孤立的頂點（isolated vertex）</b>沒有任何邊，它自己就是一塊。',
+      text: '這張圖有幾個連通部分？（提示：線可能交叉，要看邊真正連到哪裡。）', fig: drawGraph(n, e, {label: '題目的圖'}), kind: 'num',
+      check: a => ({ok: a === cs.length, why: `這張圖分成 ${cs.length} 塊：${cs.join('、')}。` + (sizes.includes(1) ? '<br>別忘了孤立的頂點自己也算一塊！' : '')})};
+  },
+  // 10 cut vertex
+  () => {
+    for (;;) {
+      const n = 7, c = 0, A = [1, 2, 3].slice(0, 2 + R(2)), B = [4, 5, 6].concat(A.length === 2 ? [3] : []);
+      const ring = vs => vs.map((x, i) => [x, vs[(i + 1) % vs.length]]);
+      let e = ring([c, ...A]).concat(ring([c, ...B]));
+      if (B.length >= 4 && Math.random() < .5) e.push([B[0], B[2]]);
+      const lab = shuffle([...Array(n).keys()]);
+      e = e.map(([u, v]) => [lab[u], lab[v]]);
+      const cuts = [...Array(n).keys()].filter(v => comps(n, e, v).length > 1);
+      if (cuts.length !== 1) continue;
+      const cv = cuts[0];
+      return {tag: '10.4 割點', learn: '<h3>小教室</h3><b>割點（cut vertex）</b>：把這個頂點，連同碰到它的邊一起拿掉之後，圖會斷成兩塊以上。可以想成是兩群頂點之間「唯一的通道」。',
+        text: '這張圖只有一個割點。請直接在圖上點出它，再按「送出答案」。', fig: drawGraph(n, e, {click: true, label: '題目的圖，可以點選頂點'}), kind: 'click',
+        check: a => {
+          const left = a === null ? 0 : comps(n, e, a).length;
+          return {ok: a === cv, why: (a !== null && a !== cv ? `拿掉 ${L[a]} 之後，其他頂點還是連在一起（只有 ${left} 塊）。<br>` : '') + `答案是 ${L[cv]}：拿掉它之後，圖會斷成 ${comps(n, e, cv).length} 塊。`};
+        }};
+    }
+  }
+];
+
+// ---------- state ----------
+let S = {sid: '', idx: 0, done: false};
+let cur = null, ans = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const digits = s => s.replace(/\D/g, '');
+const codeOf = sid => String((Number(digits(sid)) * 7919 + 20261229) % 1000000).padStart(6, '0');
+
+function drawPath() {
+  let s = '';
+  for (let i = 0; i < 10; i++) {
+    const x = 20 + i * 62.2, doneI = S.done || i < S.idx, curI = !S.done && i === S.idx;
+    if (i < 9) s += `<line x1="${x}" y1="17" x2="${x + 62.2}" y2="17" stroke="${doneI && (S.done || i + 1 < S.idx) ? '#ffcf3f' : 'rgba(255,255,255,.4)'}" stroke-width="4"/>`;
+    s += `<circle cx="${x}" cy="17" r="${curI ? 12 : 10}" fill="${doneI ? '#ffcf3f' : curI ? '#fff' : 'rgba(255,255,255,.35)'}" stroke="#fff" stroke-width="${curI ? 3 : 0}"/>`;
+  }
+  $('path').innerHTML = s;
+}
+
+function show(id) { ['start', 'quiz'].forEach(x => $(x).hidden = x !== id); $('donewrap').hidden = id !== 'done'; }
+
+function render() {
+  drawPath();
+  if (!S.sid) { show('start'); return; }
+  if (S.done) {
+    show('done'); $('donesid').textContent = S.sid; $('code').textContent = codeOf(S.sid);
+    $('donepic').innerHTML = mascot('happy', '#12a39b');
+    if (FORM_URL) { $('formline').innerHTML = '請把<b>學號</b>和<b>完成碼</b>一起填到 <a target="_blank" rel="noopener" id="formlink">老師的 Google 表單</a>。'; $('formlink').href = FORM_URL; }
+    return;
+  }
+  show('quiz');
+  cur = GEN[S.idx](); ans = cur.kind === 'mat' ? Array.from({length: cur.n}, () => Array(cur.n).fill(0)) : null;
+  $('qtag').textContent = `第 ${S.idx + 1} 題 · ${cur.tag}`;
+  $('qlearn').innerHTML = cur.learn;
+  $('qtext').textContent = cur.text;
+  $('qfig').innerHTML = cur.fig;
+  $('qfig').hidden = !cur.fig;
+  $('qmsg').textContent = '';
+  const box = $('qans');
+  if (cur.kind === 'opt') box.innerHTML = `<div class="opts" role="group" aria-label="選項">${cur.options.map((o, i) => `<button class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`;
+  else if (cur.kind === 'num') box.innerHTML = `<label class="hint" for="numans" style="display:block;margin-bottom:6px">輸入一個整數</label><input id="numans" inputmode="numeric" autocomplete="off">`;
+  else if (cur.kind === 'mat') box.innerHTML = matHTML();
+  else box.innerHTML = '<p class="hint" id="pickmsg">還沒有選頂點。</p>';
+}
+
+function matHTML(bad = []) {
+  const n = cur.n, isBad = (i, j) => bad.some(([a, b]) => a === i && b === j);
+  return `<table class="mat" aria-label="作答用鄰接矩陣"><tr><th></th>${[...L.slice(0, n)].map(x => `<th>${x}</th>`).join('')}</tr>${ans.map((r, i) => `<tr><th>${L[i]}</th>${r.map((x, j) => `<td><button class="cell${x ? ' on' : ''}${isBad(i, j) ? ' bad' : ''}" data-r="${i}" data-c="${j}" aria-label="第 ${L[i]} 列第 ${L[j]} 行，目前是 ${x}">${x}</button></td>`).join('')}</tr>`).join('')}</table>`;
+}
+
+function readAnswer() {
+  if (cur.kind === 'opt') { const b = $('qans').querySelector('[aria-pressed=true]'); return b ? Number(b.dataset.i) : undefined; }
+  if (cur.kind === 'num') { const v = $('numans').value.trim(); return /^-?\d+$/.test(v) ? Number(v) : undefined; }
+  if (cur.kind === 'mat') return ans;
+  return ans === null ? undefined : ans;
+}
+
+const PRAISE = ['答對了！你好棒！', '完全正確！', '太厲害了！', '答對！繼續保持！', '漂亮！一次就對！'];
+const CHEER = ['沒關係，我們再試一次！', '錯了也沒關係，搞懂最重要！', '差一點點！看完說明再來一次！', '別灰心，這題很多人都會錯！'];
+
+function submit() {
+  const a = readAnswer();
+  if (a === undefined) { $('qmsg').textContent = cur.kind === 'click' ? '請先在圖上點一個頂點。' : cur.kind === 'opt' ? '請先選一個答案。' : '請輸入一個整數。'; return; }
+  const r = cur.check(a);
+  const box = $('fbbox');
+  box.classList.toggle('no', !r.ok);
+  $('fbpic').innerHTML = mascot(r.ok ? 'happy' : 'cheer');
+  $('fbtitle').textContent = r.ok ? pick(PRAISE) : pick(CHEER);
+  $('fbtext').innerHTML = r.why;
+  $('fbbtn').textContent = r.ok ? (S.idx === 9 ? '領取完成碼' : '下一題') : '換一題再試';
+  $('fbbtn').classList.toggle('alt', !r.ok);
+  $('fbbtn').dataset.ok = r.ok ? '1' : '';
+  $('fb').hidden = false;
+  $('fbbtn').focus();
+}
+
+function next() {
+  $('fb').hidden = true;
+  if ($('fbbtn').dataset.ok) { if (S.idx === 9) S.done = true; else S.idx++; save(); }
+  render();
+  window.scrollTo({top: 0});
+}
+
+// ---------- events ----------
+$('go').addEventListener('click', () => {
+  const v = $('sid').value.trim();
+  if (digits(v).length < 4) { $('sidmsg').textContent = '學號裡至少要有 4 個數字，請再檢查一次。'; return; }
+  S = {sid: v, idx: 0, done: false}; save(); render();
+});
+$('sid').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('submit').addEventListener('click', submit);
+$('fbbtn').addEventListener('click', next);
+$('qans').addEventListener('click', e => {
+  const o = e.target.closest('.opt');
+  if (o) { $('qans').querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b === o ? 'true' : 'false')); return; }
+  const c = e.target.closest('.cell');
+  if (c && cur.kind === 'mat') { const i = +c.dataset.r, j = +c.dataset.c; ans[i][j] ^= 1; $('qans').innerHTML = matHTML(); $('qans').querySelector(`[data-r="${i}"][data-c="${j}"]`).focus(); }
+});
+$('qans').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'numans') submit(); });
+function pickV(g) {
+  if (!g || cur.kind !== 'click') return;
+  ans = Number(g.dataset.v);
+  $('qfig').querySelectorAll('.vtx circle').forEach(ci => ci.setAttribute('fill', 'var(--teal)'));
+  $('qfig').querySelectorAll('.vtx text').forEach(t => t.setAttribute('fill', '#fff'));
+  g.querySelector('circle').setAttribute('fill', 'var(--sun)'); g.querySelector('text').setAttribute('fill', '#3a2c00');
+  $('pickmsg').textContent = `你選了頂點 ${L[ans]}。`;
+}
+$('qfig').addEventListener('click', e => pickV(e.target.closest('.vtx')));
+$('qfig').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickV(e.target.closest('.vtx')); } });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(codeOf(S.sid)); $('copymsg').textContent = '已複製！'; }
+  catch (e) { $('copymsg').textContent = '無法自動複製，請手動抄下完成碼。'; }
+});
+$('again').addEventListener('click', () => { S.idx = 0; S.done = false; save(); render(); });
+$('change').addEventListener('click', () => { S = {sid: '', idx: 0, done: false}; save(); $('sid').value = ''; render(); });
+
+// ---------- start ----------
+$('hero').innerHTML = mascot('happy', '#ffcf3f');
+const start = data => {
+  const saved = (data && data.sid !== undefined) ? data : load();
+  if (saved && typeof saved.sid === 'string') S = {sid: saved.sid, idx: Math.min(9, Math.max(0, saved.idx | 0)), done: !!saved.done};
+  render();
+};
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

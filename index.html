@@ -500,7 +500,7 @@ $('copy').addEventListener('click', async () => {
   catch (e) { $('copymsg').textContent = '無法自動複製，請手動抄下完成碼。'; }
 });
 $('again').addEventListener('click', () => { S.idx = 0; S.done = false; save(); render(); });
-$('change').addEventListener('click', () => { S = {sid: '', idx: 0, done: false}; save(); $('sid').value = ''; render(); });
+
 
 // ---------- start ----------
 $('hero').innerHTML = mascot('happy', '#ffcf3f');

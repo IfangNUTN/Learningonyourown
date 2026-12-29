@@ -73,7 +73,7 @@ input[type=text],input[inputmode]{min-height:48px;font-size:18px;border:2px soli
     <span class="tag">開始之前</span>
     <p class="q" style="margin-top:12px">請輸入你的學號</p>
     <p class="hint" style="margin-top:0">完成碼是用學號算出來的，最後要和學號一起填進老師的表單。進度會記在這台電腦的瀏覽器裡，關掉再打開可以接著做。</p>
-    <div class="row"><input type="text" id="sid" autocomplete="off" placeholder="例如 411234567" aria-label="學號"><button class="btn" id="go">開始練習</button></div>
+    <div class="row"><input type="text" id="sid" autocomplete="off" placeholder="例如 S11059011" aria-label="學號"><button class="btn" id="go">開始練習</button></div>
     <p class="hint" id="sidmsg"></p>
   </section>
   <section id="quiz" class="card" hidden>
@@ -120,6 +120,7 @@ input[type=text],input[inputmode]{min-height:48px;font-size:18px;border:2px soli
     <div class="code" id="code"></div>
     <div class="row" style="justify-content:center"><button class="btn" id="copy">複製完成碼</button><span class="hint" id="copymsg"></span></div>
     <p id="formline" style="margin-top:18px">請把<b>學號</b>和<b>完成碼</b>一起填到老師的 Google 表單。</p>
+    <p class="hint">建議先把這個畫面截圖保存，當作完成的證明。</p>
     <div class="row" style="justify-content:center"><button class="opt" id="again">再練習一次（完成碼不變）</button><button class="opt" id="change">換一個學號</button></div>
   </div>
 </section>
@@ -127,7 +128,7 @@ input[type=text],input[inputmode]{min-height:48px;font-size:18px;border:2px soli
 <script>
 {
 // ---------- settings ----------
-const FORM_URL = ''; // 老師的 Google 表單網址，貼在引號裡
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd1OYhxBikVFBxQg-AFmB2MKtnCRAH-rFsVHm1QEAxOZ8-CXA/viewform?usp=pp_url&entry.256811254=S00000000&entry.130019536=000000'; // 老師的 Google 表單「預先填入的連結」：學號填 S00000000、完成碼填 000000
 const KEY = 'graph-practice-v1';
 
 // ---------- helpers ----------
@@ -391,7 +392,7 @@ function drawPath() {
   $('path').innerHTML = s;
 }
 
-function show(id) { ['start', 'quiz'].forEach(x => $(x).hidden = x !== id); $('donewrap').hidden = id !== 'done'; }
+function show(id) { ['start', 'quiz'].forEach(x => $(x).hidden = x !== id); $('donewrap').hidden = id !== 'done'; document.querySelector('main').hidden = id === 'done'; $('donewrap').style.paddingTop = id === 'done' ? '28px' : ''; }
 
 function render() {
   drawPath();
@@ -399,7 +400,19 @@ function render() {
   if (S.done) {
     show('done'); $('donesid').textContent = S.sid; $('code').textContent = codeOf(S.sid);
     $('donepic').innerHTML = mascot('happy', '#12a39b');
-    if (FORM_URL) { $('formline').innerHTML = '請把<b>學號</b>和<b>完成碼</b>一起填到 <a target="_blank" rel="noopener" id="formlink">老師的 Google 表單</a>。'; $('formlink').href = FORM_URL; }
+    if (FORM_URL) {
+      let href = FORM_URL;
+      try {
+        const u = new URL(FORM_URL);
+        for (const [k, val] of [...u.searchParams]) {
+          if (val === 'S00000000') u.searchParams.set(k, S.sid);
+          else if (val === '000000') u.searchParams.set(k, codeOf(S.sid));
+        }
+        href = u.toString();
+      } catch (e) {}
+      $('formline').innerHTML = '最後一步：按下面的按鈕打開老師的表單，學號和完成碼已經幫你填好，只要按「提交」就完成了。<div class="row" style="justify-content:center"><a class="btn" target="_blank" rel="noopener" id="formlink" style="text-decoration:none;display:inline-grid;place-items:center">打開表單並提交</a></div>';
+      $('formlink').href = href;
+    }
     return;
   }
   show('quiz');
@@ -457,8 +470,9 @@ function next() {
 
 // ---------- events ----------
 $('go').addEventListener('click', () => {
-  const v = $('sid').value.trim();
-  if (digits(v).length < 4) { $('sidmsg').textContent = '學號裡至少要有 4 個數字，請再檢查一次。'; return; }
+  const v = $('sid').value.trim().toUpperCase();
+  if (!/^S\d{8}$/.test(v)) { $('sidmsg').textContent = '學號格式是 S 加 8 位數字，例如 S11059011，請再檢查一次。'; return; }
+  $('sid').value = v; $('sidmsg').textContent = '';
   S = {sid: v, idx: 0, done: false}; save(); render();
 });
 $('sid').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
